@@ -1,31 +1,61 @@
 /* ==========================================
    CSS VARIABLES & DESIGN SYSTEM
-   TODO: Complete the design system with all variables
    ========================================== */
 
 :root {
-  /* Color System - TODO: Add more color variations */
+  /* Color System */
   --color-primary: #667eea;
   --color-primary-dark: #5a67d8;
+  --color-secondary: #48bb78;
+  --color-on-primary: #ffffff;
+  --color-shadow: rgb(0 0 0 / 0.16);
+  --color-accent: #f6ad55;
+
   --color-text-primary: #2d3748;
+  --color-text-secondary: #718096;
   --color-background: #ffffff;
   --color-surface: #f7fafc;
+  --color-border: #e2e8f0;
 
-  /* Spacing System - TODO: Use consistently throughout */
+  /* Spacing System */
+  --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
   --spacing-md: 1rem;
   --spacing-lg: 2rem;
+  --spacing-xl: 3rem;
+  --spacing-2xl: 4rem;
+  --spacing-section: 5rem;
 
-  /* Animation Timing - TODO: Add more timing variations */
+  /* Typography */
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  --font-size-display: 3rem;
+
+  /* Animation Timing */
+  --stagger-step: 100ms;
+  --transition-fast: 150ms;
   --transition-base: 250ms;
+  --transition-slow: 350ms;
+  --transition-slower: 500ms;
+
+  /* Easing Functions */
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
-/* Dark Theme - TODO: Complete dark theme variables */
+/* Dark Theme Variables */
 [data-theme="dark"] {
   --color-text-primary: #f7fafc;
+  --color-text-secondary: #cbd5e0;
   --color-background: #1a202c;
   --color-surface: #2d3748;
+  --color-border: #4a5568;
 }
 
 /* ==========================================
@@ -43,7 +73,8 @@ body {
   line-height: 1.6;
   color: var(--color-text-primary);
   background: var(--color-background);
-  /* TODO: Add smooth transition for theme switching */
+  transition: background-color var(--transition-slow) var(--ease-in-out),
+              color var(--transition-slow) var(--ease-in-out);
 }
 
 .container {
@@ -54,7 +85,6 @@ body {
 
 /* ==========================================
    THEME TOGGLE
-   TODO: Add rotation animation on click
    ========================================== */
 
 .theme-toggle {
@@ -68,12 +98,23 @@ body {
   border: 2px solid var(--color-primary);
   cursor: pointer;
   z-index: 1000;
-  font-size: 1.5rem;
-  /* TODO: Add hover effect and transition */
+  font-size: var(--font-size-2xl);
+  transition: background-color var(--transition-slow), transform var(--transition-base) var(--ease-out);
 }
 
-/* Hide moon in light mode, sun in dark mode */
-[data-theme="light"] .moon-icon {
+.theme-toggle:hover {
+  transform: scale(1.1);
+}
+
+.theme-toggle.spinning {
+  animation: themeSpin var(--transition-slower) var(--ease-in-out);
+}
+
+@keyframes themeSpin {
+  to { transform: rotate(360deg); }
+}
+
+html:not([data-theme="dark"]) .moon-icon {
   display: none;
 }
 
@@ -83,7 +124,6 @@ body {
 
 /* ==========================================
    NAVIGATION
-   TODO: Add underline animation for links
    ========================================== */
 
 .navbar {
@@ -119,7 +159,29 @@ body {
   color: var(--color-text-primary);
   text-decoration: none;
   position: relative;
-  /* TODO: Add hover effect with underline animation */
+  transition: color var(--transition-fast);
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--transition-base) var(--ease-out);
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: var(--color-primary);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after,
+.nav-link.active::after {
+  transform: scaleX(1);
 }
 
 /* ==========================================
@@ -136,15 +198,15 @@ body {
 }
 
 .hero-title {
-  font-size: 3rem;
+  font-size: var(--font-size-display);
   margin-bottom: var(--spacing-md);
   /* TODO: Add typing animation */
 }
 
 .hero-subtitle {
-  font-size: 1.25rem;
+  font-size: var(--font-size-xl);
   margin-bottom: var(--spacing-lg);
-  opacity: 0.8;
+  color: var(--color-text-secondary);
 }
 
 .hero-buttons {
@@ -154,23 +216,24 @@ body {
 
 /* ==========================================
    BUTTONS
-   TODO: Add hover and active states with transforms
    ========================================== */
 
 .btn {
-  padding: 0.75rem 2rem;
+  padding: 0.75rem var(--spacing-lg);
   border: none;
   border-radius: 0.375rem;
   cursor: pointer;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
   text-decoration: none;
   display: inline-block;
-  /* TODO: Add transition for smooth hover effects */
+  transition: transform var(--transition-base) var(--ease-in-out),
+              box-shadow var(--transition-base), background-color var(--transition-base),
+              color var(--transition-base);
 }
 
 .btn-primary {
   background: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
 }
 
 .btn-secondary {
@@ -179,20 +242,31 @@ body {
   border: 2px solid var(--color-primary);
 }
 
-/* TODO: Add hover states with transform and shadow */
+.btn:hover,
+.btn:focus-visible {
+  background-color: var(--color-primary-dark);
+  color: var(--color-on-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--color-shadow);
+}
+
+.btn:active {
+  transform: translateY(0);
+  transition-duration: var(--transition-fast);
+}
 
 /* ==========================================
    SECTIONS
    ========================================== */
 
 section {
-  padding: 5rem 0;
+  padding: var(--spacing-section) 0;
 }
 
 .section-title {
   font-size: 2.5rem;
   text-align: center;
-  margin-bottom: 3rem;
+  margin-bottom: var(--spacing-xl);
   color: var(--color-primary);
 }
 
@@ -219,7 +293,6 @@ section {
 
 /* ==========================================
    PROJECTS SECTION
-   TODO: Add card hover animations
    ========================================== */
 
 .projects-grid {
@@ -232,7 +305,22 @@ section {
   background: var(--color-surface);
   border-radius: 0.5rem;
   overflow: hidden;
-  /* TODO: Add hover transform and shadow */
+  border: 1px solid var(--color-border);
+  transition: transform var(--transition-base) var(--ease-out),
+              box-shadow var(--transition-base), border-color var(--transition-base),
+              background-color var(--transition-slow);
+}
+
+.project-card:hover,
+.project-card:focus-within {
+  transform: scale(1.02);
+  border-color: var(--color-primary);
+  box-shadow: 0 10px 30px var(--color-shadow);
+}
+
+.project-card:hover .image-overlay,
+.project-card:focus-within .image-overlay {
+  opacity: 1;
 }
 
 .project-image {
@@ -241,8 +329,8 @@ section {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-size: 1.5rem;
+  color: var(--color-on-primary);
+  font-size: var(--font-size-2xl);
 }
 
 .image-wrapper {
@@ -251,7 +339,12 @@ section {
 }
 
 .image-overlay {
-  /* TODO: Add overlay effect on hover */
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-base);
 }
 
 .project-card h3 {
@@ -260,7 +353,7 @@ section {
 
 .project-card p {
   padding: var(--spacing-sm) var(--spacing-md);
-  opacity: 0.8;
+  color: var(--color-text-secondary);
 }
 
 .project-tags {
@@ -272,15 +365,14 @@ section {
 
 .tag {
   background: var(--color-primary);
-  color: white;
-  padding: 0.25rem 0.5rem;
+  color: var(--color-on-primary);
+  padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: 0.25rem;
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
 }
 
 /* ==========================================
    SKILLS SECTION
-   TODO: Add card entrance animations
    ========================================== */
 
 .skills-grid {
@@ -298,7 +390,7 @@ section {
 }
 
 .skill-icon {
-  font-size: 3rem;
+  font-size: var(--font-size-display);
   margin-bottom: var(--spacing-md);
 }
 
@@ -308,7 +400,7 @@ section {
 }
 
 .skill-card li {
-  padding: 0.25rem 0;
+  padding: var(--spacing-xs) 0;
 }
 
 /* ==========================================
@@ -322,7 +414,7 @@ section {
 .contact-subtitle {
   max-width: 600px;
   margin: 0 auto var(--spacing-lg);
-  opacity: 0.8;
+  color: var(--color-text-secondary);
 }
 
 .contact-buttons {
@@ -339,17 +431,21 @@ section {
   background: var(--color-surface);
   padding: var(--spacing-lg) 0;
   text-align: center;
-  margin-top: 5rem;
+  margin-top: var(--spacing-section);
 }
 
 /* ==========================================
    ANIMATIONS
-   TODO: Create keyframe animations
    ========================================== */
 
-/* TODO: Add fadeInUp animation */
 @keyframes fadeInUp {
-  /* Your implementation here */
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInStagger {
+  from { opacity: 0; translate: 0 20px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 /* TODO: Add typing animation */
@@ -363,17 +459,31 @@ section {
    UTILITY CLASSES
    ========================================== */
 
-.animate-on-scroll {
-  /* TODO: Set initial state for scroll animations */
+.scroll-animations .animate-on-scroll:not(.visible, :focus-within),
+.scroll-animations .stagger-children:not(.visible) > :not(:focus-within) {
+  opacity: 0;
 }
 
 .animate-on-scroll.visible {
-  /* TODO: Apply animation when visible */
+  animation: fadeInUp var(--transition-slower) var(--ease-out);
 }
 
-/* Staggered animations */
-.stagger-children > * {
-  /* TODO: Add staggered delay for children */
+.stagger-children.visible > * {
+  animation: fadeInStagger var(--transition-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--stagger-index, 0) * var(--stagger-step));
+}
+
+.stagger-children > :nth-child(2) { --stagger-index: 1; }
+.stagger-children > :nth-child(3) { --stagger-index: 2; }
+.stagger-children > :nth-child(4) { --stagger-index: 3; }
+.stagger-children > :nth-child(5) { --stagger-index: 4; }
+.stagger-children > :nth-child(6) { --stagger-index: 5; }
+
+.navbar,
+.image-placeholder,
+.skill-card,
+.footer {
+  transition: background-color var(--transition-slow) var(--ease-in-out);
 }
 
 /* ==========================================
@@ -396,7 +506,7 @@ section {
   }
 
   .hero-title {
-    font-size: 2rem;
+    font-size: var(--font-size-3xl);
   }
 
   .projects-grid,
@@ -407,5 +517,18 @@ section {
   .contact-buttons {
     flex-direction: column;
     align-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .scroll-animations .animate-on-scroll,
+  .scroll-animations .stagger-children > * {
+    opacity: 1 !important;
   }
 }

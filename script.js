@@ -1,14 +1,31 @@
 // ==========================================
 // THEME SWITCHER
-// TODO: Implement theme switching with localStorage
 // ==========================================
 
 const themeToggle = document.querySelector('.theme-toggle');
 const root = document.documentElement;
 
-// TODO: Check for saved theme preference and apply it
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-// TODO: Add click event listener to toggle theme
+function applyTheme(theme) {
+    root.dataset.theme = theme;
+    themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+}
+
+applyTheme(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
+
+themeToggle.addEventListener('click', () => {
+    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(theme);
+    localStorage.setItem('theme', theme);
+
+    if (!reducedMotion.matches) {
+        themeToggle.classList.add('spinning');
+    }
+});
+
+themeToggle.addEventListener('animationend', () => themeToggle.classList.remove('spinning'));
+themeToggle.addEventListener('animationcancel', () => themeToggle.classList.remove('spinning'));
 
 // ==========================================
 // SMOOTH SCROLLING FOR NAVIGATION
@@ -23,7 +40,7 @@ document.querySelectorAll('.nav-link').forEach(link => {
 
         if (targetSection) {
             targetSection.scrollIntoView({
-                behavior: 'smooth',
+                behavior: reducedMotion.matches ? 'instant' : 'smooth',
                 block: 'start'
             });
         }
@@ -36,12 +53,23 @@ document.querySelectorAll('.nav-link').forEach(link => {
 
 // ==========================================
 // INTERSECTION OBSERVER FOR ANIMATIONS
-// TODO: Implement scroll-triggered animations
 // ==========================================
 
-// TODO: Create IntersectionObserver for entrance animations
+if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
-// TODO: Observe all elements with .animate-on-scroll class
+    document.querySelectorAll('.animate-on-scroll, .stagger-children').forEach(element => {
+        observer.observe(element);
+    });
+    root.classList.add('scroll-animations');
+}
 
 // ==========================================
 // PARALLAX EFFECT
